@@ -796,13 +796,14 @@
       if (IS_GAS_HOST) return google.script.run;
       let onSuccess = () => {};
       let onFailure = err => console.error(err);
-      const runner = {
-        withSuccessHandler(fn) { onSuccess = fn || (() => {}); return runner; },
-        withFailureHandler(fn) { onFailure = fn || (() => {}); return runner; }
-      };
-      return new Proxy(runner, {
+      const proxy = new Proxy({}, {
         get(target, prop) {
-          if (prop in target) return target[prop];
+          if (prop === "withSuccessHandler") {
+            return fn => { onSuccess = fn || (() => {}); return proxy; };
+          }
+          if (prop === "withFailureHandler") {
+            return fn => { onFailure = fn || (() => {}); return proxy; };
+          }
           return (...args) => {
             let payload = args.length <= 1 ? args[0] : args;
             if (prop === "getBudgetRecommendations") {
@@ -819,6 +820,7 @@
           };
         }
       });
+      return proxy;
     }
 
     function openConnectionModal(errorMsg = "") {
@@ -1078,7 +1080,7 @@
             if (typeof onDone === "function") onDone();
           } else { hideSplashScreen(); showToast("שגיאה בטעינה: " + (data ? data.message : ""), true); }
         })
-        .withFailureHandler(() => { icon.classList.remove("animate-spin"); hideSplashScreen(); showToast("שגיאת תקשורת מול גוגל", true); })
+        .withFailureHandler(err => { icon.classList.remove("animate-spin"); hideSplashScreen(); showToast((err && err.message) ? err.message : "שגיאת תקשורת מול גוגל", true); })
         .getAppData();
     }
 
