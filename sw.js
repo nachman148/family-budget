@@ -1,4 +1,4 @@
-const CACHE_NAME = "family-budget-pwa-v2.1";
+const CACHE_NAME = "family-budget-pwa-v2.2";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -10,7 +10,13 @@ const SHELL_ASSETS = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(SHELL_ASSETS))
+      .then(cache => Promise.all(
+        SHELL_ASSETS.map(url =>
+          fetch(new Request(url, { cache: "no-cache" }))
+            .then(resp => (resp && resp.status === 200 ? cache.put(url, resp) : null))
+            .catch(() => {})
+        )
+      ))
       .then(() => self.skipWaiting())
   );
 });
@@ -23,14 +29,20 @@ self.addEventListener("activate", event => {
   );
 });
 
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
 self.addEventListener("fetch", event => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const isFreshAsset = req.mode === "navigate" || /\.(html?|js|json)$/i.test(url.pathname) || url.pathname.endsWith("/");
+
   event.respondWith(
-    fetch(req)
+    (isFreshAsset ? fetch(req.url, { cache: "no-cache" }) : fetch(req))
       .then(resp => {
         if (resp && resp.status === 200) {
           const clone = resp.clone();
