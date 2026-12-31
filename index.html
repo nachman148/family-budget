@@ -342,12 +342,90 @@
               <option value="דיירקט">דיירקט</option><option value="אשראי">אשראי</option><option value="מזומן">מזומן</option><option value="העברה">העברה בנקאית</option><option value="הוראת קבע">הוראת קבע</option><option value="צ'ק">צ'ק</option>
             </select>
           </div>
-          <div><label class="block text-xs font-medium text-slate-600 mb-1">מבצע</label><input type="text" id="editActor" list="actorsDatalist" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"><datalist id="actorsDatalist"><option value="נחמן"><option value="רותי"></datalist></div>
+          <div><label class="block text-xs font-medium text-slate-600 mb-1">מבצע</label><input type="text" id="editActor" list="actorsDatalist" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"><datalist id="actorsDatalist"><option value="נחמן"><option value="רותי"><option value="משותף"></datalist></div>
         </div>
         <div><label class="block text-xs font-medium text-slate-600 mb-1">הערות</label><input type="text" id="editNotes" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
         <div class="flex gap-2 pt-1">
           <button type="submit" id="saveEditTxBtn" class="flex-1 bg-indigo-600 text-white font-bold py-3 rounded-xl text-sm">שמור שינויים</button>
           <button type="button" onclick="closeModal('editTxModal')" class="px-4 bg-slate-100 text-slate-600 font-semibold py-3 rounded-xl text-sm">ביטול</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit / Add Scanned Import Row Modal -->
+  <div id="editImportRowModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeModal('editImportRowModal', event)">
+    <div class="bg-white w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl p-5 space-y-3.5" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center">
+        <div>
+          <h3 id="impEditModalTitle" class="text-base font-bold text-slate-800">עריכה ותיקון תנועה</h3>
+          <p id="impEditModalSubtitle" class="text-[11px] text-slate-400">תיקון ידני לפני הייבוא לגיליון</p>
+        </div>
+        <button type="button" onclick="closeModal('editImportRowModal')" class="text-slate-400 hover:text-slate-600 p-1 text-lg font-bold">✕</button>
+      </div>
+      <form class="space-y-3" onsubmit="saveImportRowModal(event)">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+          <button type="button" onclick="setImpEditType('הוצאה')" id="impEditBtnExpense" class="py-1.5 rounded-lg font-bold text-xs bg-rose-500 text-white">הוצאה</button>
+          <button type="button" onclick="setImpEditType('הכנסה')" id="impEditBtnIncome" class="py-1.5 rounded-lg font-bold text-xs text-slate-500">הכנסה</button>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">שם בית עסק / תיאור</label>
+          <input type="text" id="impEditDescription" required placeholder="למשל: שופרסל, סונול, משכורת..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-medium text-slate-600 mb-1">סכום (₪)</label><input type="number" inputmode="decimal" step="0.01" min="0.01" id="impEditAmount" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold"></div>
+          <div><label class="block text-xs font-medium text-slate-600 mb-1">תאריך</label><input type="date" id="impEditDate" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
+        </div>
+        <div id="impEditExpenseCatFields" class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-medium text-slate-600 mb-1">קטגוריה</label><select id="impEditCategorySelect" onchange="updateImpEditSubCategories()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></select></div>
+          <div><label class="block text-xs font-medium text-slate-600 mb-1">תת קטגוריה</label><select id="impEditSubCategorySelect" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></select></div>
+        </div>
+        <div id="impEditIncomeCatFields" class="hidden grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-medium text-slate-600 mb-1">מקור הכנסה</label><input type="text" id="impEditIncomeCategory" placeholder="הכנסות" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
+          <div><label class="block text-xs font-medium text-slate-600 mb-1">פירוט</label><input type="text" id="impEditIncomeSubCategory" placeholder="משכורת / זיכוי..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">אמצעי תשלום</label>
+            <select id="impEditPaymentMethod" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+              <option value="דיירקט">דיירקט</option><option value="אשראי">אשראי</option><option value="מזומן">מזומן</option><option value="העברה">העברה בנקאית</option><option value="הוראת קבע">הוראת קבע</option><option value="צ'ק">צ'ק</option>
+            </select>
+          </div>
+          <div><label class="block text-xs font-medium text-slate-600 mb-1">מבצע</label><input type="text" id="impEditActor" list="actorsDatalist" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">הערות לגיליון</label>
+          <input type="text" id="impEditNotes" placeholder="פירוט שיישמר בהערות התנועה" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs">
+          <label class="flex items-center gap-1.5 text-slate-700 font-medium cursor-pointer">
+            <input type="checkbox" id="impEditSelected" class="w-4 h-4 rounded text-indigo-600">
+            <span>כלול בייבוא</span>
+          </label>
+          <label class="flex items-center gap-1.5 text-slate-700 font-medium cursor-pointer">
+            <input type="checkbox" id="impEditRememberRule" class="w-4 h-4 rounded text-indigo-600">
+            <span>זכור עסק לפעמים הבאות</span>
+          </label>
+        </div>
+
+        <!-- Inline Split Section (visible only when editing an existing row) -->
+        <div id="impSplitBox" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3 space-y-2">
+          <div class="text-xs font-bold text-indigo-900">פיצול תנועה לשתי שורות</div>
+          <p class="text-[11px] text-indigo-700">הזן סכום להפרדה לשורה חדשה (הסכום יופחת מהשורה הנוכחית):</p>
+          <div class="flex gap-2">
+            <input type="number" inputmode="decimal" step="0.01" min="0.01" id="impSplitAmountInput" placeholder="סכום לפיצול (₪)" class="flex-1 p-2 bg-white border border-indigo-200 rounded-xl text-xs font-bold">
+            <button type="button" onclick="confirmImpSplitRow()" class="px-3.5 bg-indigo-600 text-white font-bold rounded-xl text-xs hover:bg-indigo-700">פצל</button>
+            <button type="button" onclick="toggleImpSplitBox(false)" class="px-2.5 bg-white text-slate-600 font-semibold rounded-xl text-xs border border-slate-200">ביטול</button>
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="submit" id="saveImpEditBtn" class="flex-1 bg-indigo-600 text-white font-bold py-3 rounded-xl text-sm hover:bg-indigo-700">שמור תיקון</button>
+          <button type="button" onclick="closeModal('editImportRowModal')" class="px-4 bg-slate-100 text-slate-600 font-semibold py-3 rounded-xl text-sm">ביטול</button>
+        </div>
+        <div id="impEditExtraActions" class="flex justify-between items-center pt-2 border-t border-slate-100">
+          <button type="button" onclick="toggleImpSplitBox()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">✂️ פצל תנועה</button>
+          <button type="button" onclick="deleteImportRowFromModal()" class="text-xs font-semibold text-rose-600 hover:text-rose-800 flex items-center gap-1">🗑️ הסר מהייבוא</button>
         </div>
       </form>
     </div>
@@ -573,7 +651,11 @@
         </label>
       </div>
       <div id="importReviewArea" class="hidden space-y-3">
-        <div id="importDetectedBanner" class="bg-indigo-50 border border-indigo-200 rounded-2xl px-3.5 py-2.5 text-xs text-indigo-900 flex justify-between items-center gap-2"></div>
+        <div id="importDetectedBanner" class="bg-indigo-50 border border-indigo-200 rounded-2xl px-3.5 py-2.5 text-xs text-indigo-900 space-y-1.5"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="importQuickEditBtn" onclick="toggleImportQuickEdit()" class="py-2 px-3 rounded-xl text-xs font-bold border border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50 shadow-xs flex items-center justify-center gap-1.5 transition">✏️ עריכה ידנית מהירה</button>
+          <button type="button" onclick="openImportRowModal(null)" class="py-2 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-xs flex items-center justify-center gap-1.5 transition">+ הוסף תנועה ידנית</button>
+        </div>
         <div class="grid grid-cols-4 gap-1 bg-slate-200/80 p-1 rounded-xl text-[11px] font-semibold text-center">
           <button type="button" onclick="setImportFilter('all')" id="impFilt_all" class="py-1.5 rounded-lg bg-white text-indigo-600 shadow-xs">הכל</button>
           <button type="button" onclick="setImportFilter('needsCat')" id="impFilt_needsCat" class="py-1.5 rounded-lg text-slate-600">לסיווג</button>
@@ -937,6 +1019,7 @@
     let txSearchQuery = "", selectedActorFilter = "all", periodDataCache = null;
     let editedBudgetDrafts = {}, expandedCategories = {}, expandedTxCategories = {};
     let importRows = [], importFilter = "all", detectedSourceLabel = "";
+    let importQuickEditMode = false, nextImportRowId = 1, editImportRowType = "הוצאה", editingImportRowId = null;
     let receiptSplits = [], receiptOrigTotal = 0, pendingManualPayload = null, currentAiRecs = [], currentAiRecsYM = "";
     let charts = { trend: null, dist: null, track: null, homeIncExp: null, homeBudget: null, homeForecast: null };
     let splashDismissed = false, splashStartTime = Date.now();
@@ -1755,11 +1838,16 @@
       reader.readAsArrayBuffer(file);
     }
 
+    function getImportRow(id) { return importRows.find(x => x.id === id) || null; }
+    function getCurrentImportActor() { const sel = $("importActorSelect").value; return sel === "אחר" ? ($("importActorCustom").value.trim() || "נחמן") : sel; }
+
     function populateImportSessionFromRows(parsedRows, sourceLabel, fileName) {
       if (!parsedRows || !parsedRows.length) { showToast("לא נמצאו תנועות בקובץ", true); $("importFileName").textContent = fileName; return; }
       detectedSourceLabel = sourceLabel;
-      const actorSel = $("importActorSelect").value, actorVal = actorSel === "אחר" ? ($("importActorCustom").value.trim() || "נחמן") : actorSel, payOv = $("importPaymentSelect").value;
-      importRows = parsedRows.map((r, idx) => {
+      nextImportRowId = 1;
+      importQuickEditMode = false;
+      const actorVal = getCurrentImportActor(), payOv = $("importPaymentSelect").value;
+      importRows = parsedRows.map(r => {
         const payMethod = payOv !== "auto" ? payOv : r.paymentMethod, rule = matchMerchantRule(r.description), dup = findDuplicateTx(r.date, r.amount, r.type);
         let type = r.type, category = "", subCategory = "", selected = true, status = "new", statusNote = "עסק חדש";
         if (rule) {
@@ -1768,10 +1856,10 @@
         } else if (r.isLikelyCardDebit) { selected = false; status = "cardDebit"; statusNote = "חשד לחיוב אשראי בעו\"ש"; }
         else if (type === "הכנסה") { category = "הכנסות"; subCategory = r.description.slice(0, 30); status = "matched"; statusNote = "הכנסה"; }
         if (dup && status !== "ignored") { selected = false; status = "duplicate"; statusNote = `כפילות אפשרית (${formatDisplayDate(dup.date)} • ${dup.subCategory || dup.category})`; }
-        return { id: idx, selected, date: r.date, type, description: r.description, amount: r.amount, paymentMethod: payMethod, actor: actorVal, notes: r.extraNotes ? `${r.description} | ${r.extraNotes}` : r.description, category, subCategory, rememberRule: false, saveAsIgnore: false, status, statusNote };
+        return { id: nextImportRowId++, selected, date: r.date, type, description: r.description, amount: r.amount, paymentMethod: payMethod, actor: actorVal, notes: r.extraNotes ? `${r.description} | ${r.extraNotes}` : r.description, category, subCategory, rememberRule: false, saveAsIgnore: false, status, statusNote, manuallyEdited: false, manuallyAdded: false };
       });
       $("importFileName").textContent = `${fileName} (${importRows.length} שורות)`;
-      $("importReviewArea").classList.remove("hidden"); importFilter = "all"; renderImportReview();
+      $("importReviewArea").classList.remove("hidden"); setImportFilter("all");
     }
 
     function readSpreadsheetBuffer(buf, fileName) {
@@ -1886,23 +1974,85 @@
 
     function setImportFilter(f) { importFilter = f; ["all", "needsCat", "ready", "skipped"].forEach(k => $(`impFilt_${k}`).className = k === f ? "py-1.5 rounded-lg bg-white text-indigo-600 shadow-xs" : "py-1.5 rounded-lg text-slate-600"); renderImportReview(); }
 
+    function toggleImportQuickEdit() {
+      importQuickEditMode = !importQuickEditMode;
+      renderImportReview();
+    }
+
+    function refreshImportRowDuplicate(r) {
+      if (!r || r.status === "ignored") return;
+      const dup = findDuplicateTx(r.date, r.amount, r.type);
+      if (dup) {
+        r.status = "duplicate";
+        r.statusNote = `כפילות אפשרית (${formatDisplayDate(dup.date)} • ${dup.subCategory || dup.category})`;
+      } else if (r.status === "duplicate") {
+        r.status = r.manuallyAdded ? "manual" : "edited";
+        r.statusNote = r.manuallyAdded ? "נוסף ידנית" : "נערך ידנית";
+      }
+    }
+
+    function updateImportBannerAndCounts() {
+      const selRows = importRows.filter(r => r.selected);
+      const selC = selRows.length;
+      const needC = selRows.filter(r => r.type !== "הכנסה" && (!r.category || !r.subCategory)).length;
+      const skipC = importRows.length - selC;
+      const expSum = Math.round(selRows.filter(r => r.type !== "הכנסה").reduce((s, r) => s + (Number(r.amount) || 0), 0) * 100) / 100;
+      const incSum = Math.round(selRows.filter(r => r.type === "הכנסה").reduce((s, r) => s + (Number(r.amount) || 0), 0) * 100) / 100;
+      const editedC = importRows.filter(r => r.manuallyEdited || r.manuallyAdded).length;
+      const totalsHtml = [
+        expSum > 0 ? `<span class="text-rose-700 font-bold" dir="ltr">-₪${expSum.toLocaleString()}</span>` : "",
+        incSum > 0 ? `<span class="text-emerald-700 font-bold" dir="ltr">+₪${incSum.toLocaleString()}</span>` : ""
+      ].filter(Boolean).join(`<span class="text-indigo-300 mx-1">•</span>`);
+
+      $("importDetectedBanner").innerHTML = `
+        <div class="flex justify-between items-center gap-2">
+          <span>זוהה: <strong>${escapeHtml(detectedSourceLabel)}</strong> • ${importRows.length} תנועות</span>
+          <span class="font-bold ${needC > 0 ? "text-amber-700" : "text-emerald-700"}">${needC > 0 ? `${needC} לסיווג` : "הכל מסווג!"}</span>
+        </div>
+        <div class="flex flex-wrap justify-between items-center gap-2 text-[11px] text-indigo-800/80 pt-1 border-t border-indigo-200/70">
+          <span>סה"כ נבחר (${selC}): ${totalsHtml || "₪0"}</span>
+          ${editedC > 0 ? `<span class="bg-white/80 text-indigo-700 font-semibold px-2 py-0.5 rounded-full text-[10px]">${editedC} תוקנו ידנית</span>` : ""}
+        </div>`;
+
+      $("impFilt_all").textContent = `הכל (${importRows.length})`;
+      $("impFilt_needsCat").textContent = `לסיווג (${needC})`;
+      $("impFilt_ready").textContent = `מוכנות (${selC - needC})`;
+      $("impFilt_skipped").textContent = `מדולגות (${skipC})`;
+      $("importSubmitBtn").textContent = `ייבא ${selC} תנועות ושמור חוקים`;
+
+      const qeBtn = $("importQuickEditBtn");
+      if (qeBtn) {
+        qeBtn.className = importQuickEditMode
+          ? "py-2 px-3 rounded-xl text-xs font-bold border border-indigo-600 bg-indigo-600 text-white shadow-xs flex items-center justify-center gap-1.5 transition"
+          : "py-2 px-3 rounded-xl text-xs font-bold border border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50 shadow-xs flex items-center justify-center gap-1.5 transition";
+        qeBtn.textContent = importQuickEditMode ? "✓ סיום עריכה מהירה" : "✏️ עריכה ידנית מהירה";
+      }
+    }
+
     function renderImportReview() {
       const listEl = $("importRowsList"); listEl.innerHTML = "";
-      const selC = importRows.filter(r => r.selected).length, needC = importRows.filter(r => r.selected && r.type !== "הכנסה" && (!r.category || !r.subCategory)).length, skipC = importRows.length - selC;
-      $("importDetectedBanner").innerHTML = `<span>זוהה: <strong>${escapeHtml(detectedSourceLabel)}</strong> • ${importRows.length} תנועות</span><span class="font-bold ${needC > 0 ? "text-amber-700" : "text-emerald-700"}">${needC > 0 ? `${needC} לסיווג` : "הכל מסווג!"}</span>`;
-      $("impFilt_all").textContent = `הכל (${importRows.length})`; $("impFilt_needsCat").textContent = `לסיווג (${needC})`;
-      $("impFilt_ready").textContent = `מוכנות (${selC - needC})`; $("impFilt_skipped").textContent = `מדולגות (${skipC})`;
-      $("importSubmitBtn").textContent = `ייבא ${selC} תנועות ושמור חוקים`;
+      updateImportBannerAndCounts();
 
       const cats = Object.keys(globalData.categoriesMap || {});
       const vis = importRows.filter(r => importFilter === "needsCat" ? (r.selected && r.type !== "הכנסה" && (!r.category || !r.subCategory)) : importFilter === "ready" ? (r.selected && (r.type === "הכנסה" || (r.category && r.subCategory))) : importFilter === "skipped" ? !r.selected : true);
       if (!vis.length) { listEl.innerHTML = `<div class="bg-white p-5 rounded-2xl text-center text-xs text-slate-400">אין שורות בתצוגה זו.</div>`; return; }
 
       vis.forEach(r => {
-        const isExp = r.type !== "הכנסה", badgeCls = r.status === "matched" ? "bg-emerald-100 text-emerald-700" : r.status === "duplicate" ? "bg-amber-100 text-amber-800" : (r.status === "ignored" || r.status === "cardDebit") ? "bg-slate-200 text-slate-600" : "bg-indigo-100 text-indigo-700";
+        const isExp = r.type !== "הכנסה";
+        const isInvalid = r.selected && (!r.date || !(Number(r.amount) > 0) || !String(r.description || "").trim());
+        const badgeCls = r.status === "matched" ? "bg-emerald-100 text-emerald-700" : r.status === "duplicate" ? "bg-amber-100 text-amber-800" : (r.status === "ignored" || r.status === "cardDebit") ? "bg-slate-200 text-slate-600" : r.status === "manual" ? "bg-violet-100 text-violet-700" : "bg-indigo-100 text-indigo-700";
+        const manualBadge = r.manuallyAdded
+          ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">נוסף ידנית</span>`
+          : r.manuallyEdited
+            ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">נערך ידנית</span>`
+            : "";
+
         let catControls = "";
         if (r.selected) {
-          const paySel = `<select onchange="importRows[${r.id}].paymentMethod=this.value" class="p-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-medium text-slate-700">${PAYMENT_OPTIONS.map(po => `<option value="${escapeHtml(po.value)}" ${po.value === r.paymentMethod ? "selected" : ""}>${escapeHtml(po.label)}</option>`).join("")}</select>`;
+          const payOpts = PAYMENT_OPTIONS.some(po => po.value === r.paymentMethod)
+            ? PAYMENT_OPTIONS
+            : [{ value: r.paymentMethod, label: r.paymentMethod }].concat(PAYMENT_OPTIONS);
+          const paySel = `<select onchange="onImportPayChange(${r.id},this.value)" class="p-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-medium text-slate-700">${payOpts.map(po => `<option value="${escapeHtml(po.value)}" ${po.value === r.paymentMethod ? "selected" : ""}>${escapeHtml(po.label)}</option>`).join("")}</select>`;
           if (isExp) {
             const subs = (r.category && globalData.categoriesMap[r.category]) || [];
             catControls = `<div class="grid grid-cols-3 gap-1.5"><select onchange="onImportCatChange(${r.id},this.value)" class="p-1.5 bg-slate-50 border ${!r.category ? "border-amber-400" : "border-slate-200"} rounded-xl text-[11px]"><option value="">-- קטגוריה --</option>${cats.map(c => `<option value="${escapeHtml(c)}" ${c === r.category ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}</select><select onchange="onImportSubChange(${r.id},this.value)" class="p-1.5 bg-slate-50 border ${!r.subCategory ? "border-amber-400" : "border-slate-200"} rounded-xl text-[11px]"><option value="">-- תת קטגוריה --</option>${subs.map(s => `<option value="${escapeHtml(s)}" ${s === r.subCategory ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}</select>${paySel}</div>`;
@@ -1910,19 +2060,346 @@
             catControls = `<div class="grid grid-cols-3 gap-1.5"><input type="text" value="${escapeHtml(r.category || "הכנסות")}" onchange="onImportIncChange(${r.id},'category',this.value)" placeholder="מקור הכנסה" class="p-1.5 bg-emerald-50/60 border border-emerald-200 rounded-xl text-[11px]"><input type="text" value="${escapeHtml(r.subCategory || "")}" onchange="onImportIncChange(${r.id},'subCategory',this.value)" placeholder="פירוט" class="p-1.5 bg-emerald-50/60 border border-emerald-200 rounded-xl text-[11px]">${paySel}</div>`;
           }
         }
-        listEl.insertAdjacentHTML("beforeend", `<div class="bg-white p-3 rounded-2xl shadow-xs border ${r.selected ? "border-slate-200" : "border-slate-200/60 opacity-60"} space-y-2"><div class="flex items-start justify-between gap-2"><label class="flex items-start gap-2 min-w-0 flex-1 cursor-pointer"><input type="checkbox" ${r.selected ? "checked" : ""} onchange="toggleImportRow(${r.id},this.checked)" class="mt-1 w-4 h-4 rounded text-indigo-600"><div class="min-w-0"><div class="text-xs font-bold text-slate-800 break-words">${escapeHtml(r.description)}</div><div class="text-[11px] text-slate-400">${formatDisplayDate(r.date, true)} • ${escapeHtml(r.paymentMethod)}</div></div></label><span dir="ltr" class="font-bold text-xs whitespace-nowrap ${isExp ? "text-rose-600" : "text-emerald-600"}">${isExp ? "-" : "+"}₪${Number(r.amount).toLocaleString()}</span></div><div class="flex flex-wrap items-center justify-between gap-1.5"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${badgeCls}">${escapeHtml(r.statusNote)}</span><div class="flex items-center gap-2">${r.selected ? `<label class="flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer"><input type="checkbox" ${r.rememberRule ? "checked" : ""} onchange="importRows[${r.id}].rememberRule=this.checked" class="w-3.5 h-3.5">זכור עסק</label>` : ""}<button type="button" onclick="markImportAlwaysIgnore(${r.id})" class="text-[10px] text-slate-500 hover:text-rose-600 underline">${r.saveAsIgnore ? "יישמר כהתעלמות ✓" : "התעלם תמיד"}</button></div></div>${catControls}</div>`);
+
+        const borderCls = isInvalid ? "border-rose-400 ring-1 ring-rose-200" : r.selected ? "border-slate-200" : "border-slate-200/60 opacity-65";
+        let headerHtml = "";
+        if (importQuickEditMode) {
+          headerHtml = `
+            <div class="space-y-2">
+              <div class="flex items-center gap-1.5">
+                <input type="checkbox" ${r.selected ? "checked" : ""} onchange="toggleImportRow(${r.id},this.checked)" class="w-4 h-4 rounded text-indigo-600 shrink-0">
+                <input type="text" value="${escapeHtml(r.description)}" oninput="onImportInlineField(${r.id},'description',this.value)" placeholder="שם עסק / תיאור" class="flex-1 min-w-0 px-2 py-1.5 bg-slate-50 border ${!String(r.description || "").trim() ? "border-rose-400" : "border-slate-200"} rounded-xl text-xs font-bold text-slate-800">
+                <button type="button" onclick="toggleImportRowType(${r.id})" title="לחץ להחלפת הוצאה/הכנסה" class="px-2 py-1.5 rounded-xl text-[11px] font-bold shrink-0 ${isExp ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">${isExp ? "הוצאה" : "הכנסה"}</button>
+                <button type="button" onclick="openImportRowModal(${r.id})" title="עריכה מלאה ופיצול" class="p-1.5 rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 shrink-0"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg></button>
+                <button type="button" onclick="deleteImportRow(${r.id})" title="הסר שורה" class="p-1.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 shrink-0"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <div class="relative">
+                  <input type="number" inputmode="decimal" step="0.01" min="0" value="${Number(r.amount) || 0}" oninput="onImportInlineField(${r.id},'amount',this.value)" placeholder="סכום" class="w-full px-2 py-1.5 bg-slate-50 border ${!(Number(r.amount) > 0) ? "border-rose-400" : "border-slate-200"} rounded-xl text-xs font-bold text-center ${isExp ? "text-rose-600" : "text-emerald-600"}">
+                </div>
+                <input type="date" value="${escapeHtml(r.date || "")}" onchange="onImportInlineField(${r.id},'date',this.value)" class="w-full px-1.5 py-1.5 bg-slate-50 border ${!r.date ? "border-rose-400" : "border-slate-200"} rounded-xl text-[11px] text-slate-700">
+                <input type="text" list="actorsDatalist" value="${escapeHtml(r.actor || "")}" oninput="onImportInlineField(${r.id},'actor',this.value)" placeholder="מבצע" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-700">
+              </div>
+              <input type="text" data-imp-notes="${r.id}" value="${escapeHtml(r.notes || "")}" oninput="onImportInlineField(${r.id},'notes',this.value)" placeholder="הערות לגיליון..." class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-600">
+            </div>`;
+        } else {
+          const showNotesHint = r.notes && r.notes.trim() && r.notes.trim() !== String(r.description || "").trim();
+          headerHtml = `
+            <div class="flex items-start justify-between gap-2">
+              <label class="flex items-start gap-2 min-w-0 flex-1 cursor-pointer">
+                <input type="checkbox" ${r.selected ? "checked" : ""} onchange="toggleImportRow(${r.id},this.checked)" class="mt-1 w-4 h-4 rounded text-indigo-600">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-800 break-words">${escapeHtml(r.description || "(ללא תיאור)")}</div>
+                  <div class="text-[11px] text-slate-400">${formatDisplayDate(r.date, true) || "ללא תאריך"} • ${escapeHtml(r.paymentMethod)}${r.actor ? ` • ${escapeHtml(r.actor)}` : ""}</div>
+                  ${showNotesHint ? `<div class="text-[10.5px] text-slate-500 truncate mt-0.5">📝 ${escapeHtml(r.notes)}</div>` : ""}
+                </div>
+              </label>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span dir="ltr" class="font-bold text-xs whitespace-nowrap ${isExp ? "text-rose-600" : "text-emerald-600"}">${isExp ? "-" : "+"}₪${Number(r.amount).toLocaleString()}</span>
+                <button type="button" onclick="openImportRowModal(${r.id})" title="עריכה ותיקון ידני" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-[10.5px] font-bold flex items-center gap-0.5">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                  <span>ערוך</span>
+                </button>
+              </div>
+            </div>`;
+        }
+
+        listEl.insertAdjacentHTML("beforeend", `
+          <div class="bg-white p-3 rounded-2xl shadow-xs border ${borderCls} space-y-2">
+            ${headerHtml}
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${badgeCls}">${escapeHtml(r.statusNote)}</span>
+                ${manualBadge}
+                ${isInvalid ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">נתון חסר/שגוי</span>` : ""}
+              </div>
+              <div class="flex items-center gap-2">
+                ${r.selected ? `<label class="flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer"><input type="checkbox" ${r.rememberRule ? "checked" : ""} onchange="onImportRememberChange(${r.id},this.checked)" class="w-3.5 h-3.5">זכור עסק</label>` : ""}
+                <button type="button" onclick="markImportAlwaysIgnore(${r.id})" class="text-[10px] text-slate-500 hover:text-rose-600 underline">${r.saveAsIgnore ? "יישמר כהתעלמות ✓" : "התעלם תמיד"}</button>
+              </div>
+            </div>
+            ${catControls}
+          </div>`);
       });
     }
 
-    function toggleImportRow(id, c) { if (importRows[id]) { importRows[id].selected = c; if (c) importRows[id].saveAsIgnore = false; renderImportReview(); } }
-    function onImportCatChange(id, v) { const r = importRows[id]; if (!r) return; const sub = (v && globalData.categoriesMap[v] && globalData.categoriesMap[v][0]) || "", tn = normKey(r.description); importRows.forEach(x => { if (x.id === id || (normKey(x.description) === tn && x.selected && !x.category)) { x.category = v; x.subCategory = sub; if (v) { x.rememberRule = true; x.saveAsIgnore = false; } } }); renderImportReview(); }
-    function onImportSubChange(id, v) { const r = importRows[id]; if (!r) return; const tn = normKey(r.description); importRows.forEach(x => { if (x.id === id || (normKey(x.description) === tn && x.category === r.category)) { x.subCategory = v; if (v) x.rememberRule = true; } }); renderImportReview(); }
-    function onImportIncChange(id, f, v) { if (importRows[id]) { importRows[id][f] = v; importRows[id].rememberRule = true; } }
-    function markImportAlwaysIgnore(id) { const r = importRows[id]; if (!r) return; const tn = normKey(r.description); importRows.forEach(x => { if (x.id === id || normKey(x.description) === tn) { x.selected = false; x.saveAsIgnore = true; x.rememberRule = false; x.status = "ignored"; x.statusNote = "יישמר להתעלמות קבועה"; } }); renderImportReview(); }
-    function clearImportSession() { importRows = []; $("importFileInput").value = ""; $("importFileName").textContent = ".xlsx / .xls / .csv / .pdf"; $("importReviewArea").classList.add("hidden"); }
+    function onImportInlineField(id, field, val, rerender = false) {
+      const r = getImportRow(id); if (!r) return;
+      if (field === "description") {
+        const oldDesc = String(r.description || "").trim();
+        const newDesc = String(val || "");
+        let notesSynced = false;
+        if (!r.notes || r.notes.trim() === oldDesc) { r.notes = newDesc.trim(); notesSynced = true; }
+        else if (oldDesc && r.notes.startsWith(oldDesc + " | ")) { r.notes = newDesc.trim() + r.notes.slice(oldDesc.length); notesSynced = true; }
+        r.description = newDesc;
+        if (notesSynced) { const nEl = document.querySelector(`[data-imp-notes="${id}"]`); if (nEl) nEl.value = r.notes; }
+      } else if (field === "amount") {
+        r.amount = Math.round((Number(val) || 0) * 100) / 100;
+        refreshImportRowDuplicate(r);
+      } else if (field === "date") {
+        r.date = val;
+        refreshImportRowDuplicate(r);
+      } else {
+        r[field] = val;
+      }
+      r.manuallyEdited = true;
+      if (rerender) renderImportReview(); else updateImportBannerAndCounts();
+    }
+
+    function toggleImportRowType(id) {
+      const r = getImportRow(id); if (!r) return;
+      r.type = r.type === "הכנסה" ? "הוצאה" : "הכנסה";
+      if (r.type === "הכנסה") {
+        if (!r.category || (globalData.categoriesMap && globalData.categoriesMap[r.category])) {
+          r.category = "הכנסות";
+          r.subCategory = (r.description || "").slice(0, 30);
+        }
+      } else {
+        if (!globalData.categoriesMap || !globalData.categoriesMap[r.category]) {
+          r.category = "";
+          r.subCategory = "";
+        }
+      }
+      r.manuallyEdited = true;
+      refreshImportRowDuplicate(r);
+      renderImportReview();
+    }
+
+    function openImportRowModal(id) {
+      editingImportRowId = id;
+      toggleImpSplitBox(false);
+      const isEdit = id !== null && id !== undefined;
+      const r = isEdit ? getImportRow(id) : null;
+      if (isEdit && !r) return;
+
+      $("impEditModalTitle").textContent = isEdit ? "עריכה ותיקון תנועה" : "הוספת תנועה ידנית לייבוא";
+      $("impEditModalSubtitle").textContent = isEdit ? "תקן כל שדה ידנית לפני הייבוא לגיליון" : "הוסף תנועה שחסרה בקובץ שנסרק";
+      $("saveImpEditBtn").textContent = isEdit ? "שמור תיקון" : "הוסף לרשימת הייבוא";
+      $("impEditExtraActions").classList.toggle("hidden", !isEdit);
+
+      const defaultDate = (importRows[0] && importRows[0].date) || $("formDate").value || new Date().toISOString().slice(0, 10);
+      const defaultPay = $("importPaymentSelect").value !== "auto" ? $("importPaymentSelect").value : "אשראי";
+      const rowData = r || {
+        type: "הוצאה", description: "", amount: "", date: defaultDate,
+        category: "", subCategory: "", paymentMethod: defaultPay,
+        actor: getCurrentImportActor(), notes: "", selected: true, rememberRule: false
+      };
+
+      $("impEditDescription").value = rowData.description || "";
+      $("impEditAmount").value = rowData.amount !== "" ? rowData.amount : "";
+      $("impEditDate").value = rowData.date || defaultDate;
+      $("impEditActor").value = rowData.actor || getCurrentImportActor();
+      $("impEditNotes").value = rowData.notes || "";
+      $("impEditSelected").checked = Boolean(rowData.selected);
+      $("impEditRememberRule").checked = Boolean(rowData.rememberRule);
+
+      const pm = $("impEditPaymentMethod");
+      if (rowData.paymentMethod && !Array.from(pm.options).some(o => o.value === rowData.paymentMethod)) {
+        pm.insertAdjacentHTML("beforeend", `<option value="${escapeHtml(rowData.paymentMethod)}">${escapeHtml(rowData.paymentMethod)}</option>`);
+      }
+      pm.value = rowData.paymentMethod || "אשראי";
+
+      const cs = $("impEditCategorySelect"), cats = Object.keys(globalData.categoriesMap || {});
+      const isExp = rowData.type !== "הכנסה";
+      if (isExp && rowData.category && !cats.includes(rowData.category)) cats.unshift(rowData.category);
+      cs.innerHTML = `<option value="">-- בחר קטגוריה --</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      cs.value = isExp ? (rowData.category || "") : "";
+      updateImpEditSubCategories(isExp ? rowData.subCategory : "");
+
+      $("impEditIncomeCategory").value = !isExp ? (rowData.category || "הכנסות") : "הכנסות";
+      $("impEditIncomeSubCategory").value = !isExp ? (rowData.subCategory || "") : (rowData.description || "").slice(0, 30);
+
+      setImpEditType(isExp ? "הוצאה" : "הכנסה");
+      $("editImportRowModal").classList.remove("hidden");
+    }
+
+    function updateImpEditSubCategories(pre) {
+      const cat = $("impEditCategorySelect").value;
+      const subs = ((globalData.categoriesMap && globalData.categoriesMap[cat]) || []).slice();
+      const ss = $("impEditSubCategorySelect");
+      if (pre && !subs.includes(pre)) subs.unshift(pre);
+      ss.innerHTML = `<option value="">-- בחר תת קטגוריה --</option>` + subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      if (pre && subs.includes(pre)) ss.value = pre;
+      else if (cat && subs.length) ss.value = subs[0];
+    }
+
+    function setImpEditType(t) {
+      editImportRowType = t;
+      const isExp = t === "הוצאה";
+      $("impEditBtnExpense").className = isExp ? "py-1.5 rounded-lg font-bold text-xs bg-rose-500 text-white" : "py-1.5 rounded-lg font-bold text-xs text-slate-500";
+      $("impEditBtnIncome").className = !isExp ? "py-1.5 rounded-lg font-bold text-xs bg-emerald-500 text-white" : "py-1.5 rounded-lg font-bold text-xs text-slate-500";
+      $("impEditExpenseCatFields").classList.toggle("hidden", !isExp);
+      $("impEditIncomeCatFields").classList.toggle("hidden", isExp);
+    }
+
+    function saveImportRowModal(e) {
+      e.preventDefault();
+      const desc = $("impEditDescription").value.trim();
+      const amount = Math.round((Number($("impEditAmount").value) || 0) * 100) / 100;
+      const date = $("impEditDate").value;
+      if (!desc) { showToast("נא להזין שם עסק / תיאור", true); return; }
+      if (!(amount > 0)) { showToast("נא להזין סכום גדול מ-0", true); return; }
+      if (!date) { showToast("נא לבחור תאריך", true); return; }
+
+      const isExp = editImportRowType === "הוצאה";
+      const category = isExp ? $("impEditCategorySelect").value : ($("impEditIncomeCategory").value.trim() || "הכנסות");
+      const subCategory = isExp ? $("impEditSubCategorySelect").value : $("impEditIncomeSubCategory").value.trim();
+      const paymentMethod = $("impEditPaymentMethod").value;
+      const actor = $("impEditActor").value.trim() || getCurrentImportActor();
+      const rawNotes = $("impEditNotes").value.trim();
+      const selected = $("impEditSelected").checked;
+      const rememberRule = $("impEditRememberRule").checked;
+
+      if (editingImportRowId !== null) {
+        const r = getImportRow(editingImportRowId);
+        if (!r) { closeModal("editImportRowModal"); return; }
+        const oldDesc = String(r.description || "").trim();
+        let finalNotes = rawNotes || desc;
+        if (rawNotes === oldDesc && desc !== oldDesc) finalNotes = desc;
+
+        r.type = editImportRowType;
+        r.description = desc;
+        r.amount = amount;
+        r.date = date;
+        r.category = category;
+        r.subCategory = subCategory;
+        r.paymentMethod = paymentMethod;
+        r.actor = actor;
+        r.notes = finalNotes;
+        r.selected = selected;
+        r.rememberRule = rememberRule;
+        if (selected) r.saveAsIgnore = false;
+        r.manuallyEdited = true;
+        refreshImportRowDuplicate(r);
+        showToast("התנועה עודכנה!");
+      } else {
+        const newRow = {
+          id: nextImportRowId++,
+          selected,
+          date,
+          type: editImportRowType,
+          description: desc,
+          amount,
+          paymentMethod,
+          actor,
+          notes: rawNotes || desc,
+          category,
+          subCategory,
+          rememberRule,
+          saveAsIgnore: false,
+          status: "manual",
+          statusNote: "תנועה שנוספה ידנית",
+          manuallyEdited: false,
+          manuallyAdded: true
+        };
+        refreshImportRowDuplicate(newRow);
+        importRows.unshift(newRow);
+        showToast("התנועה נוספה לרשימת הייבוא!");
+      }
+      closeModal("editImportRowModal");
+      renderImportReview();
+    }
+
+    function toggleImpSplitBox(forceState) {
+      const box = $("impSplitBox");
+      if (!box) return;
+      const show = typeof forceState === "boolean" ? forceState : box.classList.contains("hidden");
+      box.classList.toggle("hidden", !show);
+      if (show) {
+        const curAmt = Number($("impEditAmount").value) || 0;
+        const inp = $("impSplitAmountInput");
+        inp.value = "";
+        inp.placeholder = curAmt > 0 ? `סכום להפרדה (מתוך ₪${curAmt})` : "סכום לפיצול (₪)";
+        setTimeout(() => inp.focus(), 50);
+      }
+    }
+
+    function confirmImpSplitRow() {
+      if (editingImportRowId === null) return;
+      const idx = importRows.findIndex(x => x.id === editingImportRowId);
+      if (idx === -1) return;
+      const r = importRows[idx];
+      const curAmt = Math.round((Number($("impEditAmount").value) || Number(r.amount) || 0) * 100) / 100;
+      const splitAmt = Math.round((Number($("impSplitAmountInput").value) || 0) * 100) / 100;
+      if (!(splitAmt > 0) || splitAmt >= curAmt) {
+        showToast(`נא להזין סכום בין 0.01 ל-${(curAmt - 0.01).toFixed(2)} ₪`, true);
+        return;
+      }
+      const remAmt = Math.round((curAmt - splitAmt) * 100) / 100;
+      const desc = $("impEditDescription").value.trim() || r.description;
+      const date = $("impEditDate").value || r.date;
+      const paymentMethod = $("impEditPaymentMethod").value || r.paymentMethod;
+      const actor = $("impEditActor").value.trim() || r.actor;
+      const isExp = editImportRowType === "הוצאה";
+      const category = isExp ? $("impEditCategorySelect").value : ($("impEditIncomeCategory").value.trim() || "הכנסות");
+      const subCategory = isExp ? $("impEditSubCategorySelect").value : $("impEditIncomeSubCategory").value.trim();
+
+      r.type = editImportRowType;
+      r.description = desc;
+      r.date = date;
+      r.paymentMethod = paymentMethod;
+      r.actor = actor;
+      r.category = category;
+      r.subCategory = subCategory;
+      r.notes = $("impEditNotes").value.trim() || desc;
+      r.amount = remAmt;
+      r.selected = true;
+      r.saveAsIgnore = false;
+      r.manuallyEdited = true;
+      refreshImportRowDuplicate(r);
+
+      const splitRow = {
+        id: nextImportRowId++,
+        selected: true,
+        date,
+        type: editImportRowType,
+        description: desc,
+        amount: splitAmt,
+        paymentMethod,
+        actor,
+        notes: `${desc} (פיצול)`,
+        category: isExp ? "" : "הכנסות",
+        subCategory: isExp ? "" : desc.slice(0, 30),
+        rememberRule: false,
+        saveAsIgnore: false,
+        status: "manual",
+        statusNote: "פוצל ידנית",
+        manuallyEdited: false,
+        manuallyAdded: true
+      };
+      importRows.splice(idx + 1, 0, splitRow);
+      closeModal("editImportRowModal");
+      renderImportReview();
+      showToast(`התנועה פוצלה ל-₪${remAmt.toLocaleString()} ו-₪${splitAmt.toLocaleString()}`);
+    }
+
+    function deleteImportRow(id) {
+      const r = getImportRow(id); if (!r) return;
+      if (!confirm(`להסיר את "${r.description || "השורה"}" מרשימת הייבוא?`)) return;
+      importRows = importRows.filter(x => x.id !== id);
+      if (editingImportRowId === id) { editingImportRowId = null; closeModal("editImportRowModal"); }
+      renderImportReview();
+      showToast("השורה הוסרה מרשימת הייבוא");
+    }
+
+    function deleteImportRowFromModal() {
+      if (editingImportRowId !== null) deleteImportRow(editingImportRowId);
+    }
+
+    function onImportPayChange(id, v) { const r = getImportRow(id); if (r) { r.paymentMethod = v; r.manuallyEdited = true; if (!importQuickEditMode) renderImportReview(); else updateImportBannerAndCounts(); } }
+    function onImportRememberChange(id, c) { const r = getImportRow(id); if (r) r.rememberRule = Boolean(c); }
+    function toggleImportRow(id, c) { const r = getImportRow(id); if (r) { r.selected = c; if (c) r.saveAsIgnore = false; renderImportReview(); } }
+    function onImportCatChange(id, v) { const r = getImportRow(id); if (!r) return; const sub = (v && globalData.categoriesMap[v] && globalData.categoriesMap[v][0]) || "", tn = normKey(r.description); importRows.forEach(x => { if (x.id === id || (tn && normKey(x.description) === tn && x.selected && !x.category)) { x.category = v; x.subCategory = sub; if (v) { x.rememberRule = true; x.saveAsIgnore = false; } } }); renderImportReview(); }
+    function onImportSubChange(id, v) { const r = getImportRow(id); if (!r) return; const tn = normKey(r.description); importRows.forEach(x => { if (x.id === id || (tn && normKey(x.description) === tn && x.category === r.category)) { x.subCategory = v; if (v) x.rememberRule = true; } }); renderImportReview(); }
+    function onImportIncChange(id, f, v) { const r = getImportRow(id); if (r) { r[f] = v; r.rememberRule = true; } }
+    function markImportAlwaysIgnore(id) { const r = getImportRow(id); if (!r) return; const tn = normKey(r.description); importRows.forEach(x => { if (x.id === id || (tn && normKey(x.description) === tn)) { x.selected = false; x.saveAsIgnore = true; x.rememberRule = false; x.status = "ignored"; x.statusNote = "יישמר להתעלמות קבועה"; } }); renderImportReview(); }
+    function clearImportSession() { importRows = []; importQuickEditMode = false; nextImportRowId = 1; editingImportRowId = null; $("importFileInput").value = ""; $("importFileName").textContent = ".xlsx / .xls / .csv / .pdf"; $("importReviewArea").classList.add("hidden"); }
 
     function submitImportedTransactions() {
-      const toImport = importRows.filter(r => r.selected), miss = toImport.filter(r => r.type !== "הכנסה" && (!r.category || !r.subCategory));
+      const toImport = importRows.filter(r => r.selected);
+      const invalid = toImport.filter(r => !r.date || !(Number(r.amount) > 0) || !String(r.description || "").trim());
+      if (invalid.length) { showToast(`יש ${invalid.length} תנועות עם תאריך, תיאור או סכום לא תקינים — נא לתקן`, true); setImportFilter("all"); return; }
+      const miss = toImport.filter(r => r.type !== "הכנסה" && (!r.category || !r.subCategory));
       if (miss.length) { showToast(`נותרו ${miss.length} הוצאות ללא קטגוריה`, true); setImportFilter("needsCat"); return; }
       const rulesMap = {};
       importRows.forEach(r => { const nk = normKey(r.description); if (!nk) return; if (r.saveAsIgnore) rulesMap[nk] = { keyword: r.description, action: "התעלם", category: "", subCategory: "" }; else if (r.selected && r.rememberRule && r.category) rulesMap[nk] = { keyword: r.description, action: r.type, category: r.category, subCategory: r.subCategory }; });
@@ -1932,7 +2409,7 @@
       apiRun()
         .withSuccessHandler(res => { btn.disabled = false; if (res && res.status === "success") { clearImportSession(); showToast(`יובאו ${res.importedCount} תנועות ונשמרו ${res.rulesSaved} חוקים!`); loadData(() => switchTab("home")); } else { btn.textContent = `ייבא ${toImport.length} תנועות ושמור חוקים`; showToast("שגיאה בייבוא", true); } })
         .withFailureHandler(() => { btn.disabled = false; btn.textContent = `ייבא ${toImport.length} תנועות ושמור חוקים`; showToast("שגיאת תקשורת", true); })
-        .importTransactionsBatch({ transactions: toImport.map(r => ({ date: r.date, type: r.type, category: r.category, subCategory: r.subCategory, amount: r.amount, paymentMethod: r.paymentMethod, actor: r.actor, notes: r.notes })), newRules, receiptRules: [] });
+        .importTransactionsBatch({ transactions: toImport.map(r => ({ date: r.date, type: r.type, category: r.category, subCategory: r.subCategory, amount: Math.round(Number(r.amount) * 100) / 100, paymentMethod: r.paymentMethod, actor: r.actor, notes: r.notes || r.description })), newRules, receiptRules: [] });
     }
 
     function toggleMerchantsPanel() { $("merchantsListArea").classList.toggle("hidden"); $("merchantsChevron").classList.toggle("rotate-180"); }
